@@ -19,10 +19,15 @@ let pending = false
 let restoringSession = true
 let checkingProfile = false
 
+let lastScreen
 function render() {
+  const screenKey = state.loggedIn ? state.screen : "session"
+  const screenChanged = lastScreen !== undefined && screenKey !== lastScreen
+  lastScreen = screenKey
   root.innerHTML = state.loggedIn ? shell(view()) :
     state.authenticated && !state.needsPassword && !restoringSession && !checkingProfile ? sessionView(hasApi) :
       loginView(state.needsPassword, restoringSession || checkingProfile)
+  if (screenChanged) root.querySelector("main")?.classList.add("screen-enter")
   if (!state.loggedIn) {
     root.querySelector("#login-status").textContent = checkingProfile ? "" :
       restoringSession ? "Verificando sessão…" : state.error
@@ -215,7 +220,16 @@ async function start() {
       return
     }
     if (action === "open-menu" || action === "close-menu") {
-      state.menuOpen = action === "open-menu"; render()
+      state.menuOpen = action === "open-menu" && !state.menuOpen
+      const sidebar = root.querySelector(".sidebar")
+      const toggle = root.querySelector(".topbar__menu")
+      sidebar.classList.toggle("is-open", state.menuOpen)
+      sidebar.inert = !state.menuOpen
+      sidebar.setAttribute("aria-hidden", String(!state.menuOpen))
+      toggle.setAttribute("aria-expanded", String(state.menuOpen))
+      toggle.setAttribute("aria-label", state.menuOpen ? "Fechar menu" : "Abrir menu")
+      if (state.menuOpen) sidebar.querySelector(".sidebar__close").focus()
+      else toggle.focus()
     }
     if (["approve-budget", "reject-budget"].includes(action) && state.role === "client" && state.screen === "budget" && !state.loading && state.budget?.status === "pending" && canEditSelectedOrder()) {
       await mutate(async () => {

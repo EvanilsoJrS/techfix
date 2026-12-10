@@ -8,10 +8,7 @@ function shell(content) {
   const user = currentUser()
   const navItems = navigationByRole[state.role].filter(([, , screen]) => canAccess(screen))
   return `<div class="app">
-    <div class="sidebar-backdrop${
-      state.menuOpen ? " is-visible" : ""
-    }" data-action="close-menu"></div>
-    <aside class="sidebar${state.menuOpen ? " is-open" : ""}" aria-hidden="${
+    <aside id="menu-principal" ${state.menuOpen ? "" : "inert"} class="sidebar${state.menuOpen ? " is-open" : ""}" aria-hidden="${
       state.menuOpen ? "false" : "true"
     }">
       <div class="sidebar__top"><div class="logo"><img src="/favicon.svg" alt=""><span>TechFix</span></div><button class="sidebar__close" data-action="close-menu" aria-label="Fechar menu">${icon("x", 19)}</button></div>
@@ -29,7 +26,7 @@ function shell(content) {
     <div class="app__body">
       <header class="topbar">
         <div class="topbar__navigation">
-          <button class="topbar__menu" data-action="open-menu" aria-label="Abrir menu" aria-expanded="${state.menuOpen}">${icon("menu", 21)}</button>
+          <button class="topbar__menu" aria-controls="menu-principal" data-action="open-menu" aria-label="${state.menuOpen ? 'Fechar menu' : 'Abrir menu'}" aria-expanded="${state.menuOpen}">${icon("menu", 21)}</button>
           <div class="topbar__brand">TechFix</div>
         </div>
         <div class="topbar__right">

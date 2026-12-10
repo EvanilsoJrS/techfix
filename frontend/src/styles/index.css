@@ -3222,3 +3222,22 @@ tbody tr:hover {
     animation-iteration-count: 1 !important;
   }
 }
+
+.app { --menu-width: clamp(150px, 27vw, 248px); }
+.sidebar { width: var(--menu-width); overflow-y: auto; }
+.app__body { min-width: 0; transition: margin-left 220ms ease; }
+.sidebar.is-open + .app__body { margin-left: var(--menu-width); }
+.screen-enter { animation: screen-enter 180ms ease-out; }
+@keyframes screen-enter {
+  from { opacity: .65; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 600px) {
+  .sidebar { position: relative; inset: auto; width: 100%; max-height: 0; padding-block: 0; overflow: hidden; transform: none; transition: max-height 220ms ease, padding 220ms ease; }
+  .sidebar.is-open { max-height: 55vh; padding-block: 12px; overflow-y: auto; }
+  .sidebar.is-open + .app__body { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter { animation: none; }
+  .sidebar, .app__body { transition: none; }
+}
