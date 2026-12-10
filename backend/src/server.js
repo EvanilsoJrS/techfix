@@ -99,7 +99,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error("Defina PORT como um número inteiro entre 1 e 65535.")
   process.exitCode = 1
 } else {
-  const host = "127.0.0.1"
+  const host = process.env.HOST || "127.0.0.1"
   app.listen(port, host, (error) => {
     if (error) {
       console.error("Falha ao iniciar a API TechFix:", error.message)
